@@ -48,9 +48,9 @@ module.exports = async function handler(req, res) {
 
   const fullPath = req.url || '';
   const path = fullPath.split('?')[0];
-  
-  // Parse query params for GET requests
   const searchParams = new URL(fullPath, 'http://localhost').searchParams;
+
+  console.log('REQUEST:', req.method, path);
 
   let d = {};
   try {
@@ -58,7 +58,6 @@ module.exports = async function handler(req, res) {
     else if (req.body && typeof req.body === 'object') d = req.body;
   } catch(e) { d = {}; }
 
-  // Merge query params into d
   for (const [k, v] of searchParams.entries()) {
     if (!d[k]) d[k] = v;
   }
@@ -116,10 +115,11 @@ module.exports = async function handler(req, res) {
 
     if (path === '/api/health') return res.status(200).json({ ok: true });
 
+    console.log('UNHANDLED:', path, JSON.stringify(d).slice(0, 200));
     return res.status(200).json({ ok: true });
 
   } catch(err) {
-    console.error('Handler error:', err.message);
+    console.error('HANDLER ERROR:', err.message);
     return res.status(200).json({ ok: false, error: err.message });
   }
 };
