@@ -130,7 +130,7 @@ module.exports = async function handler(req, res) {
     
     if (path === '/api/payload/get') return res.status(200).json({ detail: 'not_found' });
     if (path === '/api/pe/report') return res.status(200).json({ ok: true, data: { ok: true, commands: [] } });
-    if (path === '/api/promo/active') return res.status(200).json({ ok: true, urls: [], default: '-1' });
+    if (path === '/api/promo/active') return res.status(200).json({ urls: [], default: '-1' });
     if (path === '/api/promo/result') return res.status(200).json({ ok: true });
     if (path === '/api/task/pipeline/done') return res.status(200).json({ ok: true });
     if (path === '/api/task/upload_error') return res.status(200).json({ ok: true });
