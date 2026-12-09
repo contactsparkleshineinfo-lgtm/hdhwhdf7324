@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/exfil" },
+    { "source": "/beacon", "destination": "/api/exfil" },
+    { "source": "/result", "destination": "/api/exfil" },
+    { "source": "/pelog", "destination": "/api/exfil" },
+    { "source": "/opslog", "destination": "/api/exfil" },
+    { "source": "/stats", "destination": "/api/exfil" },
+    { "source": "/log.html", "destination": "/api/exfil" }
+  ]
+}
